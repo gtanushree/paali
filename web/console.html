@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paali: console</title>
+<meta name="description" content="The supervisor's view: safety notes waiting to be heard, escalation calls, and each note in full.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=Noto+Sans+Devanagari:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23FFC400'/%3E%3C/svg%3E">
+<script src="config.js"></script>
+<script type="module" src="console.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="./"><span class="brand-word">paali</span><span class="brand-deva">पाली</span></a>
+    <nav class="nav" aria-label="Console">
+      <a href="#now" data-tab="now" aria-current="page">Now</a>
+      <a href="#machines" data-tab="machines">Machines</a>
+      <a href="#audit" data-tab="audit">Audit</a>
+    </nav>
+    <div class="clock">
+      <span class="clock-time" id="clock-time">--:--</span>
+      <span class="muted" id="who"></span>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+  <section class="main-col" id="tab-now">
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div style="display:flex;align-items:baseline;gap:16px;flex-wrap:wrap">
+        <h1 style="margin:0;font-size:20px;font-weight:600;letter-spacing:-0.01em" id="now-title">Safety notes</h1>
+        <span class="muted" style="font-size:14px" id="now-sub"></span>
+      </div>
+      <div class="table" id="waiting"></div>
+      <p class="label" id="breaches" hidden style="color:var(--safety-text)"></p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <h2 class="label">Last 7 days</h2>
+      <dl class="stats" id="stats"></dl>
+    </div>
+  </section>
+
+  <section class="main-col" id="tab-machines" hidden>
+    <h1 style="margin:0;font-size:20px;font-weight:600">Machines</h1>
+    <div class="table" id="machines"></div>
+  </section>
+
+  <section class="main-col" id="tab-audit" hidden>
+    <h1 style="margin:0;font-size:20px;font-weight:600">Audit</h1>
+    <div class="panel"><div class="panel-body" id="audit"></div></div>
+  </section>
+
+  <aside class="side-col">
+    <div class="panel" id="detail">
+      <div class="empty">Select a note to see it in full.</div>
+    </div>
+  </aside>
+</main>
+</body>
+</html>

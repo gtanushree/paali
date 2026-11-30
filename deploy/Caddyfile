@@ -1,0 +1,12 @@
+# Automatic HTTPS (Let's Encrypt) on the server's sslip.io name; HOST is set in /etc/default/caddy.
+{$PAALI_HOST} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "microphone=(self), camera=()"
+		-Server
+	}
+	reverse_proxy 127.0.0.1:8080
+}

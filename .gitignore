@@ -1,0 +1,24 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+data/
+*.db
+*.db-*
+.DS_Store
+node_modules/
+.vercel/
+video/node_modules/
+video/out/
+video/clips/
+
+# Not part of the code
+docs/
+video/
+KMS/
+# Points at a real server; vercel.example.json is the template
+deploy/vercel/vercel.json

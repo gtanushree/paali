@@ -1,0 +1,19 @@
+[Unit]
+Description=Paali voice agent (LiveKit worker)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=paali
+WorkingDirectory=/opt/paali
+EnvironmentFile=/etc/paali/env
+ExecStart=/opt/paali/.venv/bin/paali-agent start
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/paali /home/paali/.cache
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

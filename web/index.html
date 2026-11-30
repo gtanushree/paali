@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paali: live demo plant</title>
+<meta name="description" content="Voice-first shift handover for Indian factories. Hand over a machine in Hindi or English, hear it in Tamil, and watch an unheard safety note ring the supervisor's phone.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=Noto+Sans+Devanagari:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23FFC400'/%3E%3C/svg%3E">
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/livekit-client@2.24.1/dist/livekit-client.umd.js"></script>
+<script type="module" src="tryit.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="./"><span class="brand-word">paali</span><span class="brand-deva">पाली</span></a>
+    <span class="plant" id="plant">Opening your demo plant…</span>
+    <div class="top-right">
+      <span>Hindi · Tamil · English</span>
+      <a href="console.html">Supervisor console</a>
+      <a href="#" id="reset">Fresh plant</a>
+    </div>
+  </div>
+</header>
+
+<section class="timeline" aria-label="Shift change">
+  <div class="now">
+    <span class="now-time" id="now-time">--:--</span>
+    <span class="now-label" id="now-label"></span>
+  </div>
+  <div class="track" aria-hidden="true">
+    <div class="track-bar"></div>
+    <div class="track-seg handover" style="left:0;width:50%"></div>
+    <div class="track-seg window" style="left:50%;width:25%"></div>
+    <div class="track-tick deadline" style="left:75%"></div>
+    <div class="track-tick head" style="left:91.6%"></div>
+    <div class="track-now" id="track-now" style="left:0"></div>
+    <span class="track-label" id="lbl-handover" style="left:0">Handover window</span>
+    <span class="track-label on" id="lbl-start" style="left:50%">Shift starts</span>
+    <span class="track-label alarm" id="lbl-call" style="left:75%;padding-left:10px">Call supervisor</span>
+  </div>
+  <button class="btn" id="clock-move" type="button" disabled>Advance</button>
+</section>
+
+<section class="rail" aria-label="Try it in three steps">
+  <div class="step" id="step-1">
+    <div class="step-head"><span class="step-no">1</span>Hand over as Ramesh</div>
+    <p>Tap <b>04 Stenter</b> on the floor, hold the yellow button, and say:</p>
+    <p class="say" id="say-1"><q lang="hi">बेयरिंग गरम हो रहा है, टेम्परेरी ग्रीस डाली है, साठ से ऊपर मत चलाना।</q></p>
+    <div class="segmented small" role="group" aria-label="Ramesh speaks" id="speak-as">
+      <button type="button" data-lang="hi" aria-pressed="true">Speak Hindi</button>
+      <button type="button" data-lang="en" aria-pressed="false">Speak English</button>
+    </div>
+  </div>
+  <div class="step" id="step-2">
+    <div class="step-head"><span class="step-no">2</span>Hear it as Selvi, in Tamil</div>
+    <p>Start shift A, tap <b>04 Stenter</b> again, and say the limit back: <q>sixty</q>, or <q lang="ta">அறுபது</q>.</p>
+    <div class="row"><button class="btn btn-primary" type="button" id="go-shift" disabled>Start shift A</button></div>
+  </div>
+  <div class="step" id="step-3">
+    <div class="step-head"><span class="step-no">3</span>Let a safety note go unheard</div>
+    <p>Nobody heard the steam leak on <b>01</b>. Skip to the deadline and answer the supervisor’s phone: say <q>yes</q>.</p>
+    <div class="row"><button class="btn btn-primary" type="button" id="go-deadline" disabled>Skip to 06:15</button></div>
+  </div>
+</section>
+
+<main class="room">
+  <section class="col" aria-label="Operator's phone">
+    <div class="segmented" role="group" aria-label="Operator" id="roles">
+      <button type="button" data-role="ramesh" aria-pressed="true">Ramesh · outgoing</button>
+      <button type="button" data-role="selvi" aria-pressed="false">Selvi · incoming</button>
+    </div>
+    <div class="phone">
+      <div class="screen" id="op-screen">
+        <div class="screen-head">
+          <span class="screen-kicker" id="op-kicker">Operator’s phone</span>
+          <span class="screen-title"><span class="screen-no" id="op-no"></span><span class="screen-name" id="op-name"></span></span>
+        </div>
+        <div class="chat" id="op-chat" aria-live="polite">
+          <p class="screen-empty" id="op-empty">Tap a machine on the floor to scan its tag.</p>
+        </div>
+        <div class="wave" id="wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+        <button class="ptt" id="ptt" type="button" disabled>Hold to talk</button>
+        <span class="ptt-hint">or hold the space bar · needs your microphone</span>
+      </div>
+    </div>
+    <div class="under">
+      <span>Factory noise in your mic</span>
+      <div class="segmented small" role="group" aria-label="Noise level" id="noise">
+        <button type="button" data-level="0" aria-pressed="true">Off</button>
+        <button type="button" data-level="85" aria-pressed="false">85</button>
+        <button type="button" data-level="95" aria-pressed="false">95 dB</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="col center" aria-label="Shop floor">
+    <div class="col-label"><span>Shop floor · tap a machine to scan its tag</span><span id="floor-who"></span></div>
+    <div class="floor" id="floor"></div>
+    <div class="record">
+      <div class="record-head"><span>The record</span><span class="muted" id="record-count">append-only · hash-chained</span></div>
+      <ol id="record"><li class="muted"><span></span><span>Nothing yet.</span><span></span></li></ol>
+    </div>
+  </section>
+
+  <section class="col" aria-label="Supervisor's phone">
+    <div class="col-label"><span id="sup-label">Karthik R. · shift supervisor</span></div>
+    <div class="phone">
+      <div class="screen" id="sup-screen"></div>
+    </div>
+    <div class="under"><span>In a plant, this is a real call to the supervisor’s mobile.</span></div>
+  </section>
+</main>
+</body>
+</html>

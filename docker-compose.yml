@@ -1,0 +1,41 @@
+# docker compose up --build    -> http://localhost:3000
+#
+# Starts without any keys: the control room, the shop floor, the record, the shift clock and
+# the escalation ladder all work. Voice (push-to-talk and calls) needs LiveKit and the speech
+# keys in .env; the page says so when they are missing. With keys set, also start the voice
+# agent:  docker compose --profile voice up --build
+services:
+  paali:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PORT: "3000"
+    volumes:
+      - paali-data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/api/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  agent:
+    profiles: ["voice"]
+    build: .
+    command: ["sh", "-c", "paali-agent download-files && paali-agent start"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PAALI_DB_PATH: /app/data/paali.db
+    volumes:
+      - paali-data:/app/data
+    depends_on:
+      paali:
+        condition: service_healthy
+
+volumes:
+  paali-data:
